@@ -1,4 +1,3 @@
-[README.md](https://github.com/user-attachments/files/36316679/README.md)
 # AI Presentation Prompt Builder – Phương IT Edition
 
 Công cụ tạo prompt thuyết trình bằng tiếng Việt hoặc tiếng Anh, giúp xây dựng nội dung, storytelling và định hướng thiết kế slide nhất quán.
