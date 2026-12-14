@@ -19,7 +19,6 @@ Công cụ tạo prompt thuyết trình bằng tiếng Việt hoặc tiếng Anh
 
 ## Hướng dẫn chọn phong cách
 
-![Danh sách phong cách trong công cụ](assets/style-menu.png)
 
 Chọn theo mục tiêu và đối tượng nghe, không chỉ theo sở thích màu sắc.
 
