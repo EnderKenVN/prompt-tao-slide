@@ -39,6 +39,7 @@
   textarea { resize: vertical; }
   button { cursor: pointer; font-weight: 650; }
   button.primary { background: var(--accent); color: var(--on-accent); border: 0; }
+  #undoPreset { background: #c62828; border-color: #c62828; color: #fff; }
 
   fieldset { border: 0; padding: 0; margin: 14px 0 0; }
   legend { font-weight: 650; padding: 0; }
@@ -77,6 +78,8 @@
         <button data-preset="study">Đồ án môn học</button>
         <button data-preset="startup">Pitch startup</button>
         <button data-preset="research">Báo cáo nghiên cứu</button>
+        <button data-preset="teaching">Giảng dạy</button>
+        <button id="undoPreset" hidden>Bỏ mẫu</button>
       </div>
 
       <label for="topic">Chủ đề</label>
@@ -168,7 +171,8 @@ const checkIds = ['script', 'review', 'pptx'];
 const presets = {
   study:    { goal: 'Báo cáo kết quả', audience: 'Giảng viên và sinh viên', style: 'Technology – Futuristic', count: '10', duration: '10' },
   startup:  { goal: 'Kêu gọi vốn', audience: 'Nhà đầu tư', style: 'Startup Pitch Deck', count: '10', duration: '5' },
-  research: { goal: 'Cung cấp thông tin', audience: 'Hội đồng chuyên môn', style: 'Academic Research', count: '15', duration: '20' }
+  research: { goal: 'Cung cấp thông tin', audience: 'Hội đồng chuyên môn', style: 'Academic Research', count: '15', duration: '20' },
+  teaching: { goal: 'Giảng dạy', audience: 'Sinh viên', style: 'Minimalist – Apple', count: '15', duration: '30' }
 };
 
 /* Đọc và ghi dữ liệu */
@@ -252,7 +256,7 @@ function showHistory() {
     const li = document.createElement('li');
     const button = document.createElement('button');
     button.textContent = `${item.topic.trim() || '[Chưa có chủ đề]'} (${item.style})`;
-    button.onclick = () => { setValues(item); render(); $('status').textContent = 'Đã mở lại prompt.'; };
+    button.onclick = () => { setValues(item); forgetPreset(); render(); $('status').textContent = 'Đã mở lại prompt.'; };
     li.append(button);
     return li;
   }));
@@ -271,8 +275,26 @@ function addHistory() {
   render();
 }));
 
+let beforePreset = null;
+function forgetPreset() {
+  beforePreset = null;
+  $('undoPreset').hidden = true;
+}
+$('undoPreset').onclick = () => {
+  setValues(beforePreset);
+  forgetPreset();
+  render();
+  $('status').textContent = 'Đã bỏ mẫu.';
+};
+
 document.querySelectorAll('[data-preset]').forEach(button => button.onclick = () => {
-  setValues(presets[button.dataset.preset]);
+  const preset = presets[button.dataset.preset];
+  // Chỉ lưu giá trị trước mẫu đầu tiên, để đổi qua lại giữa các mẫu vẫn quay về được
+  if (!beforePreset) {
+    beforePreset = Object.fromEntries(Object.keys(preset).map(id => [id, $(id).value]));
+  }
+  setValues(preset);
+  $('undoPreset').hidden = false;
   render();
   $('status').textContent = `Đã áp dụng mẫu ${button.textContent}.`;
 });
@@ -291,6 +313,7 @@ $('reset').onclick = () => {
   }
   disarmReset();
   setValues(defaults);
+  forgetPreset();
   render();
   $('status').textContent = 'Đã đặt lại.';
 };
