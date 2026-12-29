@@ -250,9 +250,9 @@ ${rules.map((rule, i) => `${i + 1}. ${rule}`).join('\n')}${extra ? '\n\nYêu c�
   if (count > duration * 2) warnings.push('Quá nhiều slide so với thời lượng (hơn 2 slide mỗi phút).');
   $('warn').textContent = warnings.join(' ');
 
-  /* Tô sáng mẫu khớp với các giá trị đang chọn */
+  /* Chỉ tô sáng mẫu người dùng đã bấm, khi giá trị vẫn còn khớp */
   document.querySelectorAll('[data-preset]').forEach(button => {
-    const active = Object.entries(presets[button.dataset.preset]).every(([id, value]) => $(id).value === value);
+    const active = button.dataset.preset === activePreset && Object.entries(presets[button.dataset.preset]).every(([id, value]) => $(id).value === value);
     button.setAttribute('aria-pressed', active);
   });
 
@@ -285,8 +285,10 @@ function addHistory() {
 }));
 
 let beforePreset = null;
+let activePreset = null;
 function forgetPreset() {
   beforePreset = null;
+  activePreset = null;
   $('undoPreset').hidden = true;
 }
 $('undoPreset').onclick = () => {
@@ -303,6 +305,7 @@ document.querySelectorAll('[data-preset]').forEach(button => button.onclick = ()
     beforePreset = Object.fromEntries(Object.keys(preset).map(id => [id, $(id).value]));
   }
   setValues(preset);
+  activePreset = button.dataset.preset;
   $('undoPreset').hidden = false;
   render();
   $('status').textContent = `Đã áp dụng mẫu ${button.textContent}.`;
