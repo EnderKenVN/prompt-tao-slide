@@ -217,7 +217,11 @@ function render() {
     'Ưu tiên biểu đồ, sơ đồ và infographic khi phù hợp.',
     'Tránh bố cục lặp lại, hình ảnh sáo mòn, quá nhiều chữ và hiệu ứng rườm rà.',
     'Không bịa đặt số liệu hoặc nguồn tham khảo.',
-    'Nếu thiếu số liệu đáng tin cậy, ghi [CẦN SỐ LIỆU] và không vẽ biểu đồ bằng số giả định.'
+    'Nếu thiếu số liệu đáng tin cậy, ghi [CẦN SỐ LIỆU] và không vẽ biểu đồ bằng số giả định.',
+    'Sơ đồ: đường nối bắt đầu và kết thúc ở mép hình, nằm lớp dưới cùng, không đi xuyên qua hình hoặc chữ.',
+    'Nhãn, đường nối và hình không được chồng lên nhau; chừa khoảng trống rõ ràng giữa các phần tử.',
+    'Không lặp lại nhãn của sơ đồ bằng một dòng chữ liệt kê bên dưới.',
+    'Sau khi tạo slide, xem lại hình ảnh từng slide và sửa mọi chỗ chồng lấn; nếu không xem được, hãy nói rõ là chưa kiểm tra.'
   ];
   if (count >= 3) rules.push('Số slide đã gồm bìa và kết luận; nguồn tham khảo để ở phụ lục, không tính.');
   rules.push(`Trình bày mỗi slide theo thứ tự: tiêu đề, nội dung (tối đa 40 từ), bố cục, hình ảnh${$('script').checked ? ', lời thoại' : ''}.`);
