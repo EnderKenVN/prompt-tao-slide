@@ -39,6 +39,7 @@
   textarea { resize: vertical; }
   button { cursor: pointer; font-weight: 650; }
   button.primary { background: var(--accent); color: var(--on-accent); border: 0; }
+  [data-preset][aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
   #undoPreset { background: #c62828; border-color: #c62828; color: #fff; }
 
   fieldset { border: 0; padding: 0; margin: 14px 0 0; }
@@ -248,6 +249,12 @@ ${rules.map((rule, i) => `${i + 1}. ${rule}`).join('\n')}${extra ? '\n\nYêu c�
   if (outOfRange('duration', duration)) warnings.push(`Thời lượng không hợp lệ, prompt đang dùng ${duration} phút.`);
   if (count > duration * 2) warnings.push('Quá nhiều slide so với thời lượng (hơn 2 slide mỗi phút).');
   $('warn').textContent = warnings.join(' ');
+
+  /* Tô sáng mẫu khớp với các giá trị đang chọn */
+  document.querySelectorAll('[data-preset]').forEach(button => {
+    const active = Object.entries(presets[button.dataset.preset]).every(([id, value]) => $(id).value === value);
+    button.setAttribute('aria-pressed', active);
+  });
 
   persist('presentation-builder', getValues());
 }
