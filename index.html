@@ -54,7 +54,15 @@
   #history { list-style: none; padding: 0; }
   #history button { width: 100%; text-align: left; margin-top: 6px; font-weight: 400; }
 
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  [aria-invalid="true"] { border-color: var(--warn); border-width: 2px; }
+  .pair > div { display: flex; flex-direction: column; }
+  .pair > div > :last-child { margin-top: auto; }
+  #theme { white-space: nowrap; }
+  #jump { display: none; margin-bottom: 12px; color: var(--accent); font-weight: 650; }
+
   @media (max-width: 720px) {
+    #jump { display: inline-block; }
     .layout { grid-template-columns: 1fr; }
     .panel { padding: 16px; }
     #out { min-height: 420px; }
@@ -70,6 +78,7 @@
   <h1>AI Presentation Prompt Builder</h1>
   <p>Biến ý tưởng thành câu lệnh thiết kế bài thuyết trình chuyên nghiệp.</p>
 
+  <a id="jump" href="#result">Xem prompt ↓</a>
   <div class="layout">
     <section class="panel">
       <h2>01 / Thiết lập</h2>
@@ -96,7 +105,7 @@
       </select>
 
       <label for="audience">Đối tượng</label>
-      <input id="audience" value="Giảng viên và sinh viên">
+      <input id="audience" placeholder="Để trống: AI tự đề xuất" value="Giảng viên và sinh viên">
 
       <label for="style">Phong cách</label>
       <select id="style">
@@ -121,7 +130,7 @@
       <p id="warn" role="status"></p>
 
       <label for="color">Bảng màu</label>
-      <input id="color" value="AI tự đề xuất">
+      <input id="color" placeholder="Để trống: AI tự đề xuất" value="AI tự đề xuất">
 
       <div class="pair">
         <div>
@@ -147,7 +156,7 @@
       <div class="actions"><button id="reset">Đặt lại</button></div>
     </section>
 
-    <section class="panel">
+    <section class="panel" id="result">
       <h2>02 / Prompt của bạn</h2>
       <textarea id="out" aria-label="Prompt được tạo" readonly></textarea>
       <div class="actions">
@@ -196,18 +205,19 @@ function setValues(values) {
 }
 const defaults = getValues();
 
-/* Giới hạn số trong khoảng hợp lệ */
-function num(id, min, max, fallback) {
-  const n = parseInt($(id).value, 10);
-  return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : fallback;
+/* Trả về số nguyên hợp lệ, hoặc null nếu trống hay sai */
+function num(id, min, max) {
+  const text = $(id).value.trim();
+  const n = Number(text);
+  return text !== '' && Number.isInteger(n) && n >= min && n <= max ? n : null;
 }
 
 /* Tạo prompt */
 function render() {
-  const count = num('count', 1, 100, 10);
-  const duration = num('duration', 1, 180, 10);
+  const count = num('count', 1, 100);
+  const duration = num('duration', 1, 180);
   const language = $('lang').value === 'English'
-    ? 'English (toàn bộ nội dung slide và lời thoại viết bằng tiếng Anh)'
+    ? `English (toàn bộ nội dung slide${$('script').checked ? ' và lời thoại' : ''} viết bằng tiếng Anh)`
     : 'Tiếng Việt';
 
   const rules = [
@@ -224,7 +234,7 @@ function render() {
     'Sau khi tạo slide, xem lại hình ảnh từng slide và sửa mọi chỗ chồng lấn; nếu không xem được, hãy nói rõ là chưa kiểm tra.'
   ];
   if (count >= 3) rules.push('Số slide đã gồm bìa và kết luận; nguồn tham khảo để ở phụ lục, không tính.');
-  rules.push(`Trình bày mỗi slide theo thứ tự: tiêu đề, nội dung (tối đa 40 từ), bố cục, hình ảnh${$('script').checked ? ', lời thoại' : ''}.`);
+  rules.push(`Trình bày mỗi slide theo thứ tự: tiêu đề, nội dung (tối đa 40 từ, trừ bảng dữ liệu và nguồn tham khảo), bố cục, hình ảnh${$('script').checked ? ', lời thoại' : ''}.`);
   if ($('script').checked) rules.push('Viết lời thoại và phân bổ thời gian riêng cho từng slide.');
   if ($('review').checked) rules.push('Trước khi hoàn thành, kiểm tra và sửa: đúng số slide, tổng thời gian khớp, không có ý trùng lặp.');
   if ($('pptx').checked) rules.push('Nếu có khả năng xuất file PowerPoint, hãy tạo file PPTX có thể chỉnh sửa.');
@@ -236,23 +246,36 @@ function render() {
 Thiết kế bài thuyết trình với yêu cầu:
 - Chủ đề: ${$('topic').value.trim() || '[Chủ đề]'}
 - Mục tiêu: ${$('goal').value}
-- Đối tượng: ${$('audience').value}
-- Số slide: ${count}
-- Thời lượng: ${duration} phút
+- Đối tượng: ${$('audience').value.trim() || 'AI tự đề xuất'}
+- Số slide: ${count ?? '[Chưa hợp lệ]'}
+- Thời lượng: ${duration ?? '[Chưa hợp lệ]'} phút
 - Phong cách: ${$('style').value}
-- Màu sắc: ${$('color').value}
+- Màu sắc: ${$('color').value.trim() || 'AI tự đề xuất'}
 - Ngôn ngữ: ${language}
 - Tỷ lệ: ${$('ratio').value}
 
 Yêu cầu:
 ${rules.map((rule, i) => `${i + 1}. ${rule}`).join('\n')}${extra ? '\n\nYêu cầu bổ sung: ' + extra : ''}`;
 
-  const warnings = [];
-  const outOfRange = (id, used) => $(id).value !== '' && Number($(id).value) !== used;
-  if (outOfRange('count', count)) warnings.push(`Số slide không hợp lệ, prompt đang dùng ${count}.`);
-  if (outOfRange('duration', duration)) warnings.push(`Thời lượng không hợp lệ, prompt đang dùng ${duration} phút.`);
-  if (count > duration * 2) warnings.push('Quá nhiều slide so với thời lượng (hơn 2 slide mỗi phút).');
-  $('warn').textContent = warnings.join(' ');
+  /* Lỗi thì khóa nút xuất, cảnh báo thì chỉ nhắc */
+  const errors = [];
+  const check = (id, ok, message) => {
+    $(id).setAttribute('aria-invalid', !ok);
+    if (!ok) errors.push(message);
+  };
+  check('topic', $('topic').value.trim() !== '', 'Hãy nhập chủ đề.');
+  check('count', count !== null, 'Số slide phải là số nguyên từ 1 đến 100.');
+  check('duration', duration !== null, 'Thời lượng phải là số nguyên từ 1 đến 180 phút.');
+
+  const notes = [...errors];
+  if (count !== null && duration !== null) {
+    const average = duration / count;
+    const text = average.toFixed(1).replace('.', ',');
+    if (average < 0.5) notes.push(`Quá nhiều slide: trung bình ${text} phút mỗi slide.`);
+    if (average > 5) notes.push(`Quá ít slide: trung bình ${text} phút mỗi slide.`);
+  }
+  $('warn').textContent = notes.join(' ');
+  $('copy').disabled = $('save').disabled = errors.length > 0;
 
   /* Chỉ tô sáng mẫu người dùng đã bấm, khi giá trị vẫn còn khớp */
   document.querySelectorAll('[data-preset]').forEach(button => {
@@ -334,9 +357,14 @@ $('reset').onclick = () => {
   $('status').textContent = 'Đã đặt lại.';
 };
 
+function showTheme() {
+  const dark = document.body.classList.contains('dark');
+  $('theme').textContent = dark ? '☀ Chế độ tối: bật' : '☾ Chế độ tối: tắt';
+}
 $('theme').onclick = () => {
   const dark = document.body.classList.toggle('dark');
   try { localStorage.setItem('presentation-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  showTheme();
 };
 
 $('copy').onclick = async () => {
@@ -366,6 +394,7 @@ setValues(load('presentation-builder', {}));
 try {
   if (localStorage.getItem('presentation-theme') === 'dark') document.body.classList.add('dark');
 } catch (e) {}
+showTheme();
 render();
 showHistory();
 </script>
